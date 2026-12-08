@@ -17,7 +17,8 @@
 
 ## Minor cleanup
 - Remove stray ~/package-lock.json on the dev machine (Next workspace-root warning).
-- ui.tsx slate-grey → fold into palette tokens. Prune dead navy CSS (.nav-link/.chat-user).
+- ui.tsx slate-grey → fold into palette tokens.
+- [x] Prune dead navy CSS (.nav-link/.chat-user) — done in #61.
 
 ## Known engine limitations (Phase-2)
 - tax-slabs.ts calcSurcharge applies flat surcharge rates with NO marginal relief at band boundaries (esp. the ₹50L threshold) — real rule caps the post-surcharge increase to income over the threshold. Affects only high earners near ₹50L+; irrelevant to the ₹8–18L target user. Also: no marginal relief modeled except the new-regime 87A taper above ₹12L. Fix if the product moves upmarket.
