@@ -1,30 +1,13 @@
-    ALTER TABLE "User"             ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "Account"          ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "Statement"        ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "Transaction"      ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "TransactionTag"   ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "Classification"   ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "PersonTag"        ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "Entity"           ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "ActivityEvent"    ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "SalarySlip"       ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "UserProfile"      ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE "UserData"         ENABLE ROW LEVEL SECURITY;
-
-    CREATE POLICY user_select_own ON "User" FOR SELECT TO authenticated USING (id = (select auth.uid())::text);
-    CREATE POLICY user_update_own ON "User" FOR UPDATE TO authenticated USING (id = (select auth.uid())::text);
-    CREATE POLICY account_owner ON "Account" FOR ALL TO authenticated USING ("userId" = (select auth.uid())::text) WITH CHECK ("userId" = (select auth.uid())::text);
-    CREATE POLICY statement_owner ON "Statement" FOR ALL TO authenticated USING ("userId" = (select auth.uid())::text) WITH CHECK ("userId" = (select auth.uid())::text);
-    CREATE POLICY transaction_owner ON "Transaction" FOR ALL TO authenticated USING ("userId" = (select auth.uid())::text) WITH CHECK ("userId" = (select auth.uid())::text);
-    CREATE POLICY tag_owner ON "TransactionTag" FOR ALL TO authenticated USING (EXISTS (SELECT 1 FROM "Transaction" t WHERE t.id = "TransactionTag"."transactionId" AND t."userId" = (select auth.uid())::text)) WITH CHECK (EXISTS (SELECT 1 FROM "Transaction" t WHERE t.id = "TransactionTag"."transactionId" AND t."userId" = (select auth.uid())::text));
-    CREATE POLICY classification_owner ON "Classification" FOR ALL TO authenticated USING ("userId" = (select auth.uid())::text) WITH CHECK ("userId" = (select auth.uid())::text);
-    CREATE POLICY persontag_owner ON "PersonTag" FOR ALL TO authenticated USING ("userId" = (select auth.uid())::text) WITH CHECK ("userId" = (select auth.uid())::text);
-    CREATE POLICY entity_read_all ON "Entity" FOR SELECT TO authenticated USING (true);
-    CREATE POLICY activity_owner ON "ActivityEvent" FOR ALL TO authenticated USING ("userId" = (select auth.uid())::text) WITH CHECK ("userId" = (select auth.uid())::text);
-    CREATE POLICY salary_owner ON "SalarySlip" FOR ALL TO authenticated USING ("userId" = (select auth.uid())::text) WITH CHECK ("userId" = (select auth.uid())::text);
-    CREATE POLICY profile_owner ON "UserProfile" FOR ALL TO authenticated USING ("userId" = (select auth.uid())::text) WITH CHECK ("userId" = (select auth.uid())::text);
-    CREATE POLICY userdata_owner ON "UserData" FOR ALL TO authenticated USING ("userId" = (select auth.uid())::text) WITH CHECK ("userId" = (select auth.uid())::text);
-
-    CREATE POLICY "bank_statements_owner_select" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'bank-statements' AND (storage.foldername(name))[1] = (select auth.uid())::text);
-    CREATE POLICY "bank_statements_owner_insert" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'bank-statements' AND (storage.foldername(name))[1] = (select auth.uid())::text);
-    CREATE POLICY "bank_statements_owner_delete" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'bank-statements' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+-- RETIRED. Row Level Security is now applied by Prisma migrations, which run on every
+-- production deploy:
+--   prisma/migrations/20260611120000_userdata_rls      (UserData)
+--   prisma/migrations/20261208120000_enable_rls_all_tables (every other table; issue #62)
+--
+-- This file used to hold the same rules as a standalone script, but it was never run in
+-- production, which left 15 tables open to the public anon key.
+--
+-- RULE FOR NEW TABLES: Supabase grants anon/authenticated access to every new public table by
+-- default. Any migration that creates a table MUST, in the same migration:
+--   ALTER TABLE "NewTable" ENABLE ROW LEVEL SECURITY;
+--   REVOKE ALL ON "NewTable" FROM anon;
+-- plus an owner-only policy if signed-in users should reach it, or nothing (server-only).
