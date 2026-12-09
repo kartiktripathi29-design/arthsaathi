@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { useAppStore } from '@/store/AppStore'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { PHASE_2_ENABLED } from '@/lib/phase'
+import { phase2FeatureEnabled } from '@/lib/phase'
 
 import { tokens as T } from '@/lib/tokens'
 
@@ -19,10 +19,10 @@ type Step = 'input' | 'verdict'
 
 export default function DecidePage() {
   const { salary } = useAppStore()
-  // PHASE-2 gate: redirect away while Phase-2 is off. Flip PHASE_2_ENABLED (src/lib/phase.ts) to
-  // re-enable — same one flag that opens the Phase-2 API routes.
+  // PHASE-2 gate: redirect away unless this feature is on. phase2FeatureEnabled (src/lib/phase.ts)
+  // turns it on for preview/staging deploys, and everywhere once PHASE_2_ENABLED is flipped.
   const router = useRouter()
-  useEffect(() => { if (!PHASE_2_ENABLED) router.replace('/dashboard/profile/documents') }, [router])
+  useEffect(() => { if (!phase2FeatureEnabled('decide')) router.replace('/dashboard/profile/documents') }, [router])
   const [step, setStep] = useState<Step>('input')
   const [itemName, setItemName] = useState('')
   const [price, setPrice] = useState('')

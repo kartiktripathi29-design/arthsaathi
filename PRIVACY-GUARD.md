@@ -33,6 +33,14 @@ enforcement.
 
 ---
 
+### Staging rollout (browser-only features)
+
+`phase2FeatureEnabled(feature)` in the same file turns individual Phase-2 features on for Vercel
+**preview** deploys only (PR previews and the `staging` branch), never production. Only features
+with no API route, DB write, Anthropic call or paid third party may be staged:
+currently **DNA quiz** and **"Can I buy this?"**. Every API guard below still reads
+`PHASE_2_ENABLED` alone, so staging opens no server-side path.
+
 ## Guarded routes (Phase-2)
 
 Each returns **`404` (not `403`)** — so the endpoint isn't even advertised — **before**

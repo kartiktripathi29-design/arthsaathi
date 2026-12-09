@@ -8,6 +8,12 @@ import { useUser } from '@/lib/useUser'
 import { tokens as T } from '@/lib/tokens'
 import Logo from '@/components/Logo'
 import { ThemeToggle, useThemedBase } from '@/components/ThemeToggle'
+import { phase2FeatureEnabled, type Phase2Feature } from '@/lib/phase'
+
+const PHASE_2_NAV: { href: string; label: string; feature: Phase2Feature }[] = [
+  { href: '/dashboard/dna', label: 'Financial DNA', feature: 'dna' },
+  { href: '/dashboard/decide', label: 'Can I buy this?', feature: 'decide' },
+]
 
 const SUPABASE_CONFIGURED = !!process.env.NEXT_PUBLIC_SUPABASE_URL
 
@@ -162,6 +168,23 @@ function Sidebar() {
         }}>
           Past years
         </Link>
+
+        {/* Phase-2 features being trialled on staging: shown only where phase2FeatureEnabled is on
+            (preview deploys now; production once launched). Never shown on arthvo.com before that. */}
+        {PHASE_2_NAV.filter(item => phase2FeatureEnabled(item.feature)).map(item => (
+          <Link key={item.href} href={item.href} style={{
+            display: 'flex', alignItems: 'center', gap: 9,
+            padding: '10px 16px', textDecoration: 'none',
+            fontSize: 13, fontFamily: 'inherit',
+            borderLeft: `2px solid ${isActive(item.href) ? C.accent : 'transparent'}`,
+            background: isActive(item.href) ? T.tint : 'transparent',
+            color: isActive(item.href) ? C.accent : C.nav,
+            fontWeight: isActive(item.href) ? 600 : 500,
+            transition: 'all 0.15s',
+          }}>
+            {item.label}
+          </Link>
+        ))}
 
         <Link href="/dashboard/chat" style={{
           display: 'flex', alignItems: 'center', gap: 9,
