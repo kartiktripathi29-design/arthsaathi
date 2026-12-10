@@ -1,5 +1,6 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
 import { NextResponse } from 'next/server'
+import { getUser } from '@/lib/auth'
 
 export async function POST(request: Request): Promise<NextResponse> {
   const body = (await request.json()) as HandleUploadBody
@@ -8,7 +9,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     const jsonResponse = await handleUpload({
       body,
       request,
-      onBeforeGenerateToken: async (pathname) => {
+      onBeforeGenerateToken: async () => {
+        // Only signed-in users may upload to Blob storage. The only caller is the (Phase-2)
+        // bank-statement upload, whose parse route also requires sign-in.
+        const user = await getUser()
+        if (!user) throw new Error('unauthorized')
         return {
           allowedContentTypes: [
             'application/pdf',
@@ -24,7 +29,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         }
       },
       onUploadCompleted: async ({ blob }) => {
-        console.log('[blob-upload] completed:', blob.pathname, blob.url)
+        console.log('[blob-upload] completed:', blob.pathname)
       },
     })
 

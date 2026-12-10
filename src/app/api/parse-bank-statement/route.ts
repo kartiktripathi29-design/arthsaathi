@@ -11,6 +11,7 @@ import { logActivity } from '@/lib/activity'
 import { hashBuffer } from '@/lib/storage'
 import { getUser } from '@/lib/auth'
 import { PHASE_2_ENABLED } from '@/lib/phase'
+import { isAllowedBlobUrl } from '@/lib/blobUrl'
 
 export const maxDuration = 120
 
@@ -25,9 +26,12 @@ export async function POST(req: NextRequest) {
   const t0 = Date.now()
   const log = (s: string) => console.log(`[bank-parse] ${s}: ${Date.now() - t0}ms`)
 
-  // Resolve the signed-in user now (cookies are in request context); the DB writes run
-  // fire-and-forget via persistStatement and are skipped entirely when not signed in.
-  const userP = getUser()
+  // Sign-in required: never download or parse a statement for a signed-out visitor.
+  // Checked before the body is read, so nothing is fetched or parsed without a user.
+  const user = await getUser()
+  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
+  // persistStatement takes the user as a promise; it's already resolved here.
+  const userP = Promise.resolve(user)
 
   try {
     let buffer: Buffer
@@ -41,10 +45,12 @@ export async function POST(req: NextRequest) {
       // Blob URL mode — download file from Vercel Blob
       const body = await req.json()
       const blobUrl = body.blobUrl
+      // SSRF guard: only fetch https URLs on Vercel Blob, never an arbitrary client-supplied host.
+      if (!isAllowedBlobUrl(blobUrl)) return NextResponse.json({ error: 'invalid_blob_url' }, { status: 400 })
       password = body.password || ''
       fileName = body.fileName || 'statement'
       fileType = body.fileType || ''
-      log(`blob mode: downloading from ${blobUrl}`)
+      log('blob mode: downloading')
 
       const blobRes = await fetch(blobUrl)
       if (!blobRes.ok) return NextResponse.json({ error: 'Failed to download file from storage' }, { status: 500 })
