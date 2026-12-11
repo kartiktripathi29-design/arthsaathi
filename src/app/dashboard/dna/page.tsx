@@ -7,6 +7,9 @@ import { tokens as T } from '@/lib/tokens'
 
 const C = { fg:T.teal, wheat:T.taupe, wl:T.sand, wm:T.taupeLine, bg:T.paper, card:T.card, border:T.hairline, text:T.ink, muted:T.muted }
 
+// Translucent token colour — keeps the hero's soft text/panel layering while theming with the token.
+const veil = (c:string, pct:number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
+
 const QUESTIONS = [
   {
     q: "It's the last week of the month. You have ₹8,000 left. What do you do?",
@@ -102,7 +105,7 @@ const QUESTIONS = [
 
 const PROFILES: Record<string, any> = {
   E: {
-    name:'The Free Spirit', color:'#2A5A8A',
+    name:'The Free Spirit', color:T.source.text, on:T.card,
     tagline:'You live fully. You earn well. The future is a conversation you keep postponing — and ArthVo gets that.',
     traits:['Experience-first','Generous','Present-focused','Impulse-aware'],
     shadow:'Month-end surprises are your pattern. Not because you can\'t manage — because no one showed you how to automate the boring parts so the fun parts feel guilt-free.',
@@ -112,7 +115,7 @@ const PROFILES: Record<string, any> = {
     nudge:'Your plan will automate everything — so you never have to choose between living today and building tomorrow.',
   },
   B: {
-    name:'The Balancer', color:'#2A7A4A',
+    name:'The Balancer', color:T.slip.text, on:T.card,
     tagline:'You want it all — the life today and the security tomorrow. The frustrating part is nobody told you it\'s actually possible.',
     traits:['Balanced instincts','Growth-oriented','Slightly overwhelmed','High potential'],
     shadow:'You\'re doing several things adequately but nothing optimally. A SIP here, an FD there, a bit of FOMO. The result is financial scatter — not disaster, just untapped.',
@@ -122,7 +125,7 @@ const PROFILES: Record<string, any> = {
     nudge:'Your plan will consolidate everything into one clear direction — so you stop second-guessing and start compounding.',
   },
   P: {
-    name:'The Protector', color:'#8A4A1A',
+    name:'The Protector', color:T.caution.text, on:T.card,
     tagline:'Security isn\'t just a financial preference for you — it\'s a value. And that foundation is something most people never build.',
     traits:['Family-first','Risk-averse','Disciplined','Conservative'],
     shadow:'The quiet risk you\'re taking is inflation. Your FDs return 7%. Inflation runs at 6%. Your money is barely growing. Safety without growth is its own kind of risk.',
@@ -132,7 +135,7 @@ const PROFILES: Record<string, any> = {
     nudge:'Your plan will keep you safe AND help your money grow — without asking you to take risks that don\'t feel like you.',
   },
   O: {
-    name:'The Maximiser', color:C.fg,
+    name:'The Maximiser', color:C.fg, on:T.onTeal,
     tagline:'You\'ve already figured out that money is a tool. Now you want the sharpest version of that tool.',
     traits:['Analytically wired','High financial literacy','Systems-thinker','Efficiency-obsessed'],
     shadow:'Your blind spot is over-optimisation paralysis — researching the perfect move so long that good moves don\'t get made. The best plan executed beats the perfect plan delayed.',
@@ -248,16 +251,16 @@ export default function DNAPage() {
         <style>{`@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap')`}</style>
         {/* Hero */}
         <div style={{ background:p.color, borderRadius:10, padding:'24px 22px', textAlign:'center', marginBottom:14 }}>
-          <p style={{ fontSize:10, color:'rgba(255,255,255,0.4)', letterSpacing:'0.1em', margin:'0 0 10px' }}>YOUR FINANCIAL DNA</p>
-          <p style={{ fontSize:24, fontWeight:800, color:'#fff', margin:'0 0 6px', letterSpacing:'-0.02em' }}>{p.name}</p>
-          <p style={{ fontSize:13.5, color:'rgba(255,255,255,0.65)', margin:'0 0 16px', lineHeight:1.65, maxWidth:380, marginLeft:'auto', marginRight:'auto' }}>{p.tagline}</p>
+          <p style={{ fontSize:10, color:veil(p.on,40), letterSpacing:'0.1em', margin:'0 0 10px' }}>YOUR FINANCIAL DNA</p>
+          <p style={{ fontSize:24, fontWeight:800, color:p.on, margin:'0 0 6px', letterSpacing:'-0.02em' }}>{p.name}</p>
+          <p style={{ fontSize:13.5, color:veil(p.on,65), margin:'0 0 16px', lineHeight:1.65, maxWidth:380, marginLeft:'auto', marginRight:'auto' }}>{p.tagline}</p>
           <div style={{ display:'flex', justifyContent:'center', gap:6, flexWrap:'wrap' as const }}>
             {p.traits.map((t:string) => (
-              <span key={t} style={{ fontSize:11.5, background:'rgba(255,255,255,0.12)', color:'rgba(255,255,255,0.85)', padding:'4px 12px', borderRadius:20 }}>{t}</span>
+              <span key={t} style={{ fontSize:11.5, background:veil(p.on,12), color:veil(p.on,85), padding:'4px 12px', borderRadius:20 }}>{t}</span>
             ))}
           </div>
           {p.secondary && p.secondary.name !== p.name && (
-            <p style={{ fontSize:11, color:'rgba(255,255,255,0.35)', margin:'12px 0 0' }}>Secondary trait: {p.secondary.name}</p>
+            <p style={{ fontSize:11, color:veil(p.on,35), margin:'12px 0 0' }}>Secondary trait: {p.secondary.name}</p>
           )}
         </div>
 
@@ -277,20 +280,20 @@ export default function DNAPage() {
 
         {/* Potential projection */}
         <div style={{ background:p.color, borderRadius:8, padding:'16px 18px', marginBottom:12 }}>
-          <p style={{ fontSize:10, color:'rgba(255,255,255,0.4)', letterSpacing:'0.08em', margin:'0 0 12px' }}>YOUR POTENTIAL — includes expected salary increments + investment growth</p>
+          <p style={{ fontSize:10, color:veil(p.on,40), letterSpacing:'0.08em', margin:'0 0 12px' }}>YOUR POTENTIAL — includes expected salary increments + investment growth</p>
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:12 }}>
-            <div style={{ background:'rgba(255,255,255,0.06)', borderRadius:6, padding:'12px 14px' }}>
-              <div style={{ fontSize:10, color:'rgba(255,255,255,0.4)', marginBottom:4 }}>AT CURRENT PACE</div>
-              <div style={{ fontSize:24, fontWeight:700, color:'rgba(255,255,255,0.45)' }}>{p.projLow}</div>
-              <div style={{ fontSize:10, color:'rgba(255,255,255,0.3)' }}>by age 55</div>
+            <div style={{ background:veil(p.on,6), borderRadius:6, padding:'12px 14px' }}>
+              <div style={{ fontSize:10, color:veil(p.on,40), marginBottom:4 }}>AT CURRENT PACE</div>
+              <div style={{ fontSize:24, fontWeight:700, color:veil(p.on,45) }}>{p.projLow}</div>
+              <div style={{ fontSize:10, color:veil(p.on,30) }}>by age 55</div>
             </div>
-            <div style={{ background:'rgba(255,255,255,0.12)', border:'1px solid rgba(255,255,255,0.2)', borderRadius:6, padding:'12px 14px' }}>
-              <div style={{ fontSize:10, color:'rgba(255,255,255,0.6)', marginBottom:4 }}>WITH ARTHVO PLAN</div>
-              <div style={{ fontSize:24, fontWeight:700, color:'#fff' }}>{p.projHigh}</div>
-              <div style={{ fontSize:10, color:'rgba(255,255,255,0.45)' }}>by age 55</div>
+            <div style={{ background:veil(p.on,12), border:`1px solid ${veil(p.on,20)}`, borderRadius:6, padding:'12px 14px' }}>
+              <div style={{ fontSize:10, color:veil(p.on,60), marginBottom:4 }}>WITH ARTHVO PLAN</div>
+              <div style={{ fontSize:24, fontWeight:700, color:p.on }}>{p.projHigh}</div>
+              <div style={{ fontSize:10, color:veil(p.on,45) }}>by age 55</div>
             </div>
           </div>
-          <p style={{ fontSize:12, color:'rgba(255,255,255,0.5)', margin:0, lineHeight:1.65 }}>The difference isn't luck or a higher salary. It's a plan that understands how <em>you</em> think about money.</p>
+          <p style={{ fontSize:12, color:veil(p.on,50), margin:0, lineHeight:1.65 }}>The difference isn't luck or a higher salary. It's a plan that understands how <em>you</em> think about money.</p>
         </div>
 
         {/* Unlock */}

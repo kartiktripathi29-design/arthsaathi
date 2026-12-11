@@ -99,14 +99,14 @@ function AmtInput({ value, onChange }: { value:number; onChange:(n:number)=>void
   const [local, setLocal] = useState(value > 0 ? String(value) : '')
   useEffect(() => { setLocal(value > 0 ? String(value) : '') }, [value])
   return (
-    <div style={{ display:'flex', alignItems:'center', border:`1px solid ${C.border}`, borderRadius:4, overflow:'hidden' }}>
+    <div style={{ display:'flex', alignItems:'center', border:`1px solid ${C.border}`, borderRadius:4, overflow:'hidden', background:C.card }}>
       <span style={{ padding:'5px 7px', background:C.wl, fontSize:11, color:C.fg, fontWeight:600, borderRight:`1px solid ${C.border}` }}>₹</span>
       <input type="text" inputMode="numeric" value={local}
         onChange={e => setLocal(e.target.value.replace(/[^0-9]/g,''))}
         onBlur={() => onChange(parseFloat(local)||0)}
         onKeyDown={e => e.key==='Enter' && (e.target as HTMLInputElement).blur()}
         placeholder="0"
-        style={{ padding:'5px 8px', border:'none', fontSize:12, fontFamily:'inherit', outline:'none', width:80, color:C.text }} />
+        style={{ padding:'5px 8px', border:'none', fontSize:12, fontFamily:'inherit', outline:'none', width:80, background:'transparent', color:C.text }} />
     </div>
   )
 }
