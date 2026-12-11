@@ -8,6 +8,8 @@ import { PHASE_2_ENABLED } from '@/lib/phase'
 import { tokens as T } from '@/lib/tokens'
 
 const C = { fg:T.teal, wheat:T.taupe, wl:T.sand, wm:T.taupeLine, bg:T.paper, card:T.card, border:T.hairline, text:T.ink, muted:T.muted, danger:T.danger.text }
+// Translucent token colour (e.g. a soft card veil over a tinted ground) — themes with the token.
+const veil = (c:string, pct:number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
 const fmt = (n:number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 const calcEMI = (p:number, months:number, annualRate:number) => {
   if (annualRate === 0) return p/months
@@ -50,16 +52,16 @@ export default function DecidePage() {
 
   const verdictConfig = {
     yes:     { title:'Yes, go ahead', color:C.fg, bg:C.wl, border:C.wm, sub:`${fmt(priceNum)} is ${pctOfFree.toFixed(1)}% of your monthly budget. Comfortable.` },
-    maybe:   { title:'Possible, but think twice', color:'#7A5A1A', bg:'#FFFAEE', border:'#F0D898', sub:`This is ${pctOfFree.toFixed(1)}% of your free budget. Not dangerous, but not small.` },
+    maybe:   { title:'Possible, but think twice', color:T.caution.text, bg:T.caution.fill, border:T.caution.border, sub:`This is ${pctOfFree.toFixed(1)}% of your free budget. Not dangerous, but not small.` },
     no:      { title:'Not the best time', color:C.danger, bg:T.danger.fill, border:T.danger.border, sub:`This would leave you with ${fmt(Math.max(0,leftAfter))} this month. Too tight.` },
     unknown: { title:'Add your profile first', color:C.fg, bg:C.wl, border:C.wm, sub:'Complete My Profile to get a personalised verdict.' },
   }[verdict]
 
   const emiOptions = [
-    { label:'Pay in full', months:0, rate:0, tag:'Best', tagCol:C.fg, tagBg:C.wl },
-    { label:'No-cost EMI (3 months)', months:3, rate:0, tag:'Watch out', tagCol:'#7A5A1A', tagBg:'#FFFAEE' },
-    { label:'6-month EMI @ 18%', months:6, rate:18, tag:'If needed', tagCol:'#2A5A8A', tagBg:'#EEF4FD' },
-    { label:'12-month EMI @ 24%', months:12, rate:24, tag:'Avoid', tagCol:C.danger, tagBg:T.danger.fill },
+    { label:'Pay in full', months:0, rate:0, tag:'Best', tagCol:C.fg, tagBg:C.wl, tagBorder:C.wm },
+    { label:'No-cost EMI (3 months)', months:3, rate:0, tag:'Watch out', tagCol:T.caution.text, tagBg:T.caution.fill, tagBorder:T.caution.border },
+    { label:'6-month EMI @ 18%', months:6, rate:18, tag:'If needed', tagCol:T.source.text, tagBg:T.source.fill, tagBorder:T.source.border },
+    { label:'12-month EMI @ 24%', months:12, rate:24, tag:'Avoid', tagCol:C.danger, tagBg:T.danger.fill, tagBorder:T.danger.border },
   ]
 
   const s = {
@@ -95,21 +97,21 @@ export default function DecidePage() {
                 <label style={{ fontSize:12, color:C.muted, display:'block', marginBottom:5 }}>Item name</label>
                 <input value={itemName} onChange={e=>setItemName(e.target.value)}
                   placeholder="e.g. Titan watch, iPhone, Nike shoes…"
-                  style={{ width:'100%', padding:'9px 12px', border:`1px solid ${C.border}`, borderRadius:5, fontSize:13, fontFamily:'inherit', outline:'none', boxSizing:'border-box' as const, color:C.text }} />
+                  style={{ width:'100%', padding:'9px 12px', border:`1px solid ${C.border}`, borderRadius:5, fontSize:13, fontFamily:'inherit', outline:'none', boxSizing:'border-box' as const, background:C.card, color:C.text }} />
               </div>
               <div>
                 <label style={{ fontSize:12, color:C.muted, display:'block', marginBottom:5 }}>Price (₹)</label>
-                <div style={{ display:'flex', border:`1px solid ${C.border}`, borderRadius:5, overflow:'hidden' }}>
+                <div style={{ display:'flex', border:`1px solid ${C.border}`, borderRadius:5, overflow:'hidden', background:C.card }}>
                   <span style={{ padding:'9px 11px', background:C.wl, fontSize:13, color:C.fg, fontWeight:600, borderRight:`1px solid ${C.border}` }}>₹</span>
                   <input type="tel" value={price} onChange={e=>setPrice(e.target.value.replace(/[^0-9,]/g,''))}
                     placeholder="e.g. 4,999"
-                    style={{ flex:1, padding:'9px 12px', border:'none', fontSize:13, fontFamily:'inherit', outline:'none', color:C.text }} />
+                    style={{ flex:1, padding:'9px 12px', border:'none', fontSize:13, fontFamily:'inherit', outline:'none', background:'transparent', color:C.text }} />
                 </div>
               </div>
             </div>
           </div>
           <button onClick={() => priceNum > 0 && setStep('verdict')} disabled={!priceNum}
-            style={{ width:'100%', padding:'11px', background:priceNum>0?C.fg:'#C8D4C8', color:priceNum>0?C.wheat:'#8A9A8A', border:'none', borderRadius:5, fontSize:13, fontWeight:600, cursor:priceNum>0?'pointer':'not-allowed', fontFamily:'inherit' }}>
+            style={{ width:'100%', padding:'11px', background:priceNum>0?C.fg:C.border, color:priceNum>0?C.wheat:C.muted, border:'none', borderRadius:5, fontSize:13, fontWeight:600, cursor:priceNum>0?'pointer':'not-allowed', fontFamily:'inherit' }}>
             Get verdict →
           </button>
         </div>
@@ -128,7 +130,7 @@ export default function DecidePage() {
                   { l:'Item cost', v:fmt(priceNum) },
                   { l:'Left after', v:fmt(Math.max(0,leftAfter)) },
                 ].map(s => (
-                  <div key={s.l} style={{ background:'rgba(255,255,255,0.65)', borderRadius:5, padding:'8px 6px' }}>
+                  <div key={s.l} style={{ background:veil(C.card,65), borderRadius:5, padding:'8px 6px' }}>
                     <div style={{ fontSize:14, fontWeight:700, color:C.text }}>{s.v}</div>
                     <div style={{ fontSize:10, color:C.muted, marginTop:2 }}>{s.l}</div>
                   </div>
@@ -151,7 +153,7 @@ export default function DecidePage() {
                   <div key={i} style={{ background:i===0?C.wl:C.card, border:`1px solid ${i===0?C.wm:C.border}`, borderRadius:5, padding:'12px 14px', marginBottom:8 }}>
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:8 }}>
                       <span style={{ fontSize:13, fontWeight:600, color:C.text }}>{opt.label}</span>
-                      <span style={{ fontSize:10, fontWeight:600, padding:'2px 8px', borderRadius:3, background:opt.tagBg, color:opt.tagCol, border:`1px solid ${opt.tagBg==='#FFFAEE'?'#F0D898':opt.tagBg===C.wl?C.wm:opt.tagBg==='#EEF4FD'?'#B5D4F4':T.danger.border}` }}>{opt.tag}</span>
+                      <span style={{ fontSize:10, fontWeight:600, padding:'2px 8px', borderRadius:3, background:opt.tagBg, color:opt.tagCol, border:`1px solid ${opt.tagBorder}` }}>{opt.tag}</span>
                     </div>
                     <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:8 }}>
                       {opt.months===0 ? (
@@ -171,7 +173,7 @@ export default function DecidePage() {
                   </div>
                 )
               })}
-              <div style={{ background:C.fg, borderRadius:5, padding:'12px 16px', marginBottom:14, fontSize:13, color:'rgba(230,207,167,0.85)', lineHeight:1.7 }}>
+              <div style={{ background:C.fg, borderRadius:5, padding:'12px 16px', marginBottom:14, fontSize:13, color:veil(C.wheat,85), lineHeight:1.7 }}>
                 <span style={{ color:C.wheat, fontWeight:600 }}>Bottom line:</span>{' '}
                 {verdict==='yes' ? `Buy it. Pay in full — you save ${fmt(calcEMI(priceNum,3,0)*3-priceNum+149)} vs No-cost EMI. Enjoy guilt-free.` :
                  verdict==='maybe' ? 'Consider waiting 2 weeks to see how your expenses pan out. If you must buy, pay in full.' :
